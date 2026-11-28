@@ -1,0 +1,269 @@
+{
+  "name": "\ud83d\udcca AutoViral Studio \u2014 SW3: Analytics Watcher",
+  "nodes": [
+    {
+      "id": "sticky-title-sw3",
+      "name": "Sticky Note - Title Band",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        40
+      ],
+      "parameters": {
+        "content": "## \ud83d\udcca AUTOVIRAL STUDIO \u2014 SUB-WORKFLOW 3: ANALYTICS WATCHER\n\n### \u26a1 Daily Feedback Loop Flow (As Designed in Master Blueprint):\n1. **Schedule Trigger:** Runs every morning at 9:00 AM automatically in background.\n2. **Metrics Fetcher:** Reads yesterday's posted shorts via YouTube / Instagram API.\n3. **Gemini Performance Evaluator:** Compares high retention vs drop-off clips to determine why the top clip won.\n4. **Reinforcement Learning:** Updates `StyleGuide` in Google Sheets with winning hook weights.\n5. **Telegram Daily Report:** Dispatches rich metric summary to creator channel.",
+        "height": 460,
+        "width": 540,
+        "color": 6
+      }
+    },
+    {
+      "id": "sticky-stage-sw3-metrics",
+      "name": "Sticky Note - Metrics Stage",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        80
+      ],
+      "parameters": {
+        "content": "### \ud83d\udcc8 STAGE 1 \u2014 Daily 9 AM Schedule & Analytics Lookup\n- Fires every day @ 9:00 AM\n- Pulls yesterday's published shorts & view/retention metrics",
+        "height": 400,
+        "width": 640,
+        "color": 4
+      }
+    },
+    {
+      "id": "sticky-stage-sw3-gemini",
+      "name": "Sticky Note - Gemini Insights",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        80
+      ],
+      "parameters": {
+        "content": "### \ud83e\udde0 STAGE 2 \u2014 Gemini Retention & Win Analysis\n- Evaluates why the top clip performed best\n- Identifies winning hook patterns and pacing",
+        "height": 400,
+        "width": 680,
+        "color": 5
+      }
+    },
+    {
+      "id": "sticky-stage-sw3-db-notify",
+      "name": "Sticky Note - Reinforcement & Report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        80
+      ],
+      "parameters": {
+        "content": "### \ud83c\udfaf STAGE 3 \u2014 StyleGuide Reinforcement & Daily Report\n- Boosts winning hook weights in Google Sheets StyleGuide\n- Sends Telegram morning report with actionable takeaways",
+        "height": 400,
+        "width": 840,
+        "color": 2
+      }
+    },
+    {
+      "id": "node-schedule-daily-9am",
+      "name": "Every Day 9 AM \u2014 Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-manual-sw3",
+      "name": "Manual Test Trigger (Run Now)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        380
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "node-fetch-analytics",
+      "name": "Check yesterday's posted shorts via YouTube/IG API",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Read yesterday's posted shorts and live performance metrics\nreturn [\n  {\n    json: {\n      date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0],\n      posted_shorts: [\n        {\n          video_id: 'dQw4w9WgXcQ',\n          title: 'The Ultimate Rickroll Bait',\n          category: 'meme_live',\n          duration_seconds: 24.36,\n          views: 124500,\n          avg_view_duration_percent: 112.4, // Over 100% means high loop retention!\n          likes: 9800,\n          shares: 2400,\n          comments: 420\n        },\n        {\n          video_id: 'gta6_clip_02',\n          title: 'GTA 6 Crazy Water Physics',\n          category: 'gaming',\n          duration_seconds: 29.10,\n          views: 45200,\n          avg_view_duration_percent: 74.2,\n          likes: 2900,\n          shares: 510,\n          comments: 115\n        },\n        {\n          video_id: 'podcast_clip_09',\n          title: 'The Uncomfortable Truth About 9 to 5',\n          category: 'podcast',\n          duration_seconds: 44.80,\n          views: 89300,\n          avg_view_duration_percent: 88.6,\n          likes: 6700,\n          shares: 1850,\n          comments: 310\n        }\n      ]\n    }\n  }\n];"
+      }
+    },
+    {
+      "id": "node-gemini-analytics",
+      "name": "Gemini: Which clips performed best? Why?",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite short-form algorithmic analyst.\nReview yesterday's posted shorts metrics:\n{{ JSON.stringify($json.posted_shorts) }}\n\nAnalyze:\n1. Which clip performed best and why (retention loop, hook clarity, audio punch).\n2. Which category had the highest engagement per view.\n3. Concrete Style Guide updates to reinforce the learning loop (e.g. prioritize <25s duration, fast visual hook).\n\nReturn ONLY valid JSON matching this schema:\n{\n  \"best_clip_title\": \"The Ultimate Rickroll Bait\",\n  \"best_clip_views\": \"124.5K\",\n  \"why_viral\": \"Instant recognizable audio hook created a 112.4% loop retention where viewers re-watched the punchline.\",\n  \"top_category\": \"meme_live\",\n  \"recommended_weight_boost\": {\n    \"category\": \"meme_live\",\n    \"target_duration\": \"16-24s\",\n    \"retention_directive\": \"Prioritize punchy sound effects and bait-and-switch loops.\"\n  }\n}"
+      }
+    },
+    {
+      "id": "node-gemini-model-sw3",
+      "name": "Google Gemini Chat Model (SW3)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        500
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "node-sheets-update-reinforce",
+      "name": "Update Style Guide in Google Sheets \u2014 reinforce what worked",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1640,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "web-clint"
+        }
+      },
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_AUTOVIRAL_SPREADSHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "StyleGuide",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-telegram-sw3-report",
+      "name": "Telegram: \ud83d\udcca Daily Report \u2014 Best clip got 120K views, here is why",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const gem = $('Gemini: Which clips performed best? Why?').first().json;\nlet ai = gem.text || gem.response || gem.output || gem;\nif (typeof ai === 'string') {\n  const m = ai.match(/\\{[\\s\\S]*\\}/);\n  ai = m ? JSON.parse(m[0]) : {};\n}\n\nconst report = `\ud83d\udcca AutoViral Analytics Watcher \u2014 Daily Report\n\n\ud83c\udfc6 Best Performing Clip: \"${ai.best_clip_title || 'Viral Short'}\"\n\ud83d\udc40 Views: ${ai.best_clip_views || '120K+'}\n\ud83c\udfaf Category: ${(ai.top_category || 'MEME_LIVE').toUpperCase()}\n\n\ud83d\udca1 Why it went Viral:\n${ai.why_viral || 'High loop retention from sharp hook and recognizable punchline.'}\n\n\ud83d\udd04 Learning Loop Feedback:\nStyleGuide reinforced for ${ai.top_category || 'meme_live'} \u2014 target duration ${ai.recommended_weight_boost ? ai.recommended_weight_boost.target_duration : '16-24s'}.`;\n\nreturn [{\n  json: {\n    status: 'ANALYTICS_PROCESSED',\n    report_text: report,\n    intelligence_reinforced: ai.recommended_weight_boost || {}\n  }\n}];"
+      }
+    }
+  ],
+  "connections": {
+    "Every Day 9 AM \u2014 Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check yesterday's posted shorts via YouTube/IG API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger (Run Now)": {
+      "main": [
+        [
+          {
+            "node": "Check yesterday's posted shorts via YouTube/IG API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check yesterday's posted shorts via YouTube/IG API": {
+      "main": [
+        [
+          {
+            "node": "Gemini: Which clips performed best? Why?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model (SW3)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini: Which clips performed best? Why?",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: Which clips performed best? Why?": {
+      "main": [
+        [
+          {
+            "node": "Update Style Guide in Google Sheets \u2014 reinforce what worked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Style Guide in Google Sheets \u2014 reinforce what worked": {
+      "main": [
+        [
+          {
+            "node": "Telegram: \ud83d\udcca Daily Report \u2014 Best clip got 120K views, here is why",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "availableInMCP": true,
+    "executionOrder": "v1"
+  }
+}

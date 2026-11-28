@@ -1,0 +1,25 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Dependencies & build
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+
+# Runtime & media outputs
+*.sqlite
+*.db
+*.mp4
+*.webm
+*.ass
+*.vtt
+*.log
+.DS_Store
+Thumbs.db
+output/
+temp/

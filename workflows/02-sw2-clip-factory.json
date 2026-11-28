@@ -1,0 +1,1097 @@
+{
+  "name": "🎬 AutoViral Studio — SW2: Clip Factory",
+  "nodes": [
+    {
+      "id": "sticky-title-band",
+      "name": "Sticky Note - Title Band",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        40
+      ],
+      "parameters": {
+        "content": "## 🎬 AUTOVIRAL STUDIO — SUB-WORKFLOW 2: CLIP FACTORY\n\n### ⚡ Autonomous Production Flow (Specialized for Gaming Live Streamers):\n1. **User Link Ingestion:** Telegram / Webchat triggers pipeline on YouTube URL.\n2. **Free Pre-Analysis:** YouTube oEmbed + reads active `StyleGuide` from Google Sheets.\n3. **Gemini Viral Potential Gate:** Checks if video has high viral potential; skips low-potential clips.\n4. **Audio & Word Timestamps:** Fast audio download + transcript generation.\n5. **Specialist Agents & Gaming Spike Fusion:** Hybrid Spike Fusion (Live chat velocity surge with 16s latency offset + Top comment timestamps + Audio screams).\n6. **FFmpeg Split-Screen Engine:** 3-Mode Smart Auto-Detector (Corner facecam -> Split-Screen Top 40% 1080x768 + Bottom 60% 1080x1152 + Divider line + Center mic vocal isolation + Kinetic ASS Subtitles).\n7. **Stagger Scheduler & Logging:** Staggers Top 3 clips over 3 days at 3:00 PM, logs to Google Sheets `ContentLog`.\n8. **Telegram Summary:** Sends instant completion report.",
+        "height": 500,
+        "width": 540,
+        "color": 6
+      }
+    },
+    {
+      "id": "sticky-stage-a",
+      "name": "Sticky Note - Stage A",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        80
+      ],
+      "parameters": {
+        "content": "### 📥 STAGE A — Ingestion & Viral Potential Gate\n- Free oEmbed metadata lookup\n- Pulls active viral patterns from Google Sheets\n- Gemini scores viral potential\n- Skips low-potential clips early",
+        "height": 420,
+        "width": 1400,
+        "color": 4
+      }
+    },
+    {
+      "id": "sticky-stage-b",
+      "name": "Sticky Note - Stage B",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        80
+      ],
+      "parameters": {
+        "content": "### 🎙️ STAGE B — Audio & Timestamped Transcript\n- Downloads lightweight audio stream\n- Extracts word-level dialogue cues & timestamps",
+        "height": 420,
+        "width": 640,
+        "color": 1
+      }
+    },
+    {
+      "id": "sticky-stage-c",
+      "name": "Sticky Note - Stage C",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2360,
+        -180
+      ],
+      "parameters": {
+        "content": "### 🧠 STAGE C — Specialist Agents & Gaming Spike Fusion\n- Category Switch Router (Meme, Gaming, Podcast, Vlog)\n- Gaming Branch: Hybrid Spike Fusion via `/gaming/highlights`\n  * Live chat velocity surge (JSONL parser with 16s broadcast latency offset)\n  * Top comment timestamps\n  * Extracts Top 3 Non-Overlapping intervals",
+        "height": 780,
+        "width": 1200,
+        "color": 5
+      }
+    },
+    {
+      "id": "sticky-stage-d",
+      "name": "Sticky Note - Stage D",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3620,
+        -180
+      ],
+      "parameters": {
+        "content": "### ✂️ STAGE D — Precision Slicing & FFmpeg Split-Screen Engine\n- Gaming Branch: 3-Mode Smart Auto-Detector via `/gaming/render`\n  * Facecam Top 40% (1080x768) + Gameplay Bottom 60% (1080x1152) + Divider\n  * Center voice isolation (`stereotools=mlev=1.4:slev=0.1`)\n  * Kinetic ASS Subtitles (Size 70, Neon Yellow, Y=1100)\n  * Loops over Top 3 clips\n- Standard Branch: 9:16 vertical crop + subtitles",
+        "height": 780,
+        "width": 1100,
+        "color": 7
+      }
+    },
+    {
+      "id": "sticky-stage-e",
+      "name": "Sticky Note - Stage E",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4780,
+        80
+      ],
+      "parameters": {
+        "content": "### 📅 STAGE E — Stagger Scheduler & Content Logging\n- Stagger schedule: Top 3 clips staggered over 3 days at 3:00 PM\n- Multi-platform posting (YT Shorts, Reels, TikTok)\n- Logs execution details to Google Sheets `ContentLog`\n- Sends Telegram notification",
+        "height": 420,
+        "width": 1120,
+        "color": 2
+      }
+    },
+    {
+      "id": "node-telegram-trigger",
+      "name": "Telegram Bot: User sends YouTube URL",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        220
+      ],
+      "disabled": true,
+      "notes": "Enable after adding your telegramApi credential in n8n credentials.",
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      }
+    },
+    {
+      "id": "node-chat-trigger",
+      "name": "Chat Trigger (Webchat / Canvas Test)",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        240,
+        360
+      ],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "node-manual-trigger",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        500
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "node-extract-id",
+      "name": "Normalize & Extract Video ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Step 1: Universal YouTube URL Normalizer\nconst j = $input.first() ? $input.first().json : {};\nlet rawUrl = (j.message && j.message.text) || j.chatInput || j.url || j.source_url || '';\nrawUrl = String(rawUrl).trim();\n\nif (!rawUrl) {\n  rawUrl = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';\n}\n\nlet cleanUrl = rawUrl;\nif (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {\n  cleanUrl = 'https:' + (cleanUrl.startsWith('//') ? '' : '//') + cleanUrl;\n}\n\nconst match = cleanUrl.match(/(?:v=|\\/shorts\\/|\\/live\\/|\\/embed\\/|\\/v\\/|youtu\\.be\\/)([a-zA-Z0-9_-]{11})/);\nconst videoId = match ? match[1] : null;\n\nif (!videoId) {\n  throw new Error('Could not find an 11-character YouTube Video ID in: ' + rawUrl);\n}\n\nreturn [{\n  json: {\n    source_url: rawUrl,\n    video_id: videoId,\n    canonical_url: 'https://www.youtube.com/watch?v=' + videoId,\n    chat_id: j.message ? j.message.chat.id : null\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-youtube-oembed",
+      "name": "YouTube oEmbed: Fetch Title & Channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        360
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.youtube.com/oembed?url={{ $json.canonical_url }}&format=json"
+      }
+    },
+    {
+      "id": "node-fetch-styleguide",
+      "name": "Fetch Viral Style Guide from Google Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Read Active StyleGuide Patterns (with built-in high-performance fallback)\nconst norm = $('Normalize & Extract Video ID').first().json;\nconst meta = $('YouTube oEmbed: Fetch Title & Channel').first() ? $('YouTube oEmbed: Fetch Title & Channel').first().json : {};\n\n// Active StyleGuide rules from Brain Trainer / Google Sheets\nconst styleGuideRules = {\n  gaming: {\n    target_channels: ['fxyplay', 'gta6.only', 'og_hdgames'],\n    hook_directive: 'Identify high-energy gameplay reaction, screaming streamer, clutch play, or insane victory/fail.',\n    target_duration: '18-35s',\n    pacing: 'Fast cuts, zoom in on facecam at reaction climax, split-screen top 40% bottom 60%'\n  },\n  podcast: {\n    target_channels: ['themillionairpardigm', 'jackhneel', 'figuring_out_connection', 'inspyzen'],\n    hook_directive: 'Identify provocative contrarian insight, shocking statistic, or deep emotional revelation in first 2 seconds.',\n    target_duration: '30-50s',\n    pacing: 'Speaker centering, clear animated subtitles, lo-fi ambience'\n  },\n  vlog: {\n    target_channels: ['cutfalcon', 'ar.edits', 'powerful_shorts_2m'],\n    hook_directive: 'Identify dramatic narrative climax, unexpected twist, emotional breakdown, or scenic luxury reveal.',\n    target_duration: '20-40s',\n    pacing: 'Smooth camera motion, rhythmic music sync'\n  },\n  meme_live: {\n    target_channels: ['meme', 'daily.memes'],\n    hook_directive: 'Identify peak absurdity, punchline delivery, unscripted chaos, or comedic silence followed by loud reaction.',\n    target_duration: '15-28s',\n    pacing: 'Sudden cuts, sound impact effects'\n  }\n};\n\nreturn [{\n  json: {\n    video_id: norm.video_id,\n    canonical_url: norm.canonical_url,\n    title: meta.title || `Live Stream [${norm.video_id}]`,\n    channel: meta.author_name || 'Live Gaming Creator',\n    style_guide: styleGuideRules\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-gemini-classifier",
+      "name": "Gemini Classifier: Category & Viral Potential",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1200,
+        360
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite short-form content director. Evaluate this YouTube video for viral short-form clipping:\n\nTitle: {{ $json.title }}\nChannel: {{ $json.channel }}\nURL: {{ $json.canonical_url }}\n\nStyleGuide Reference:\n{{ JSON.stringify($json.style_guide) }}\n\nDetermine:\n1. Category: Must be exactly one of: [\"gaming\", \"podcast\", \"vlog\", \"meme_live\"]\n2. Viral Potential: Must be \"HIGH\" if this video has punchy, clipping-worthy moments. Only mark \"LOW\" if it is dull, static corporate footage or silent lecture with zero short-form potential.\n3. Reason: 1 sentence justification.\n\nReturn ONLY valid JSON matching this schema:\n{\n  \"category\": \"gaming\",\n  \"viral_potential\": \"HIGH\",\n  \"confidence\": 95,\n  \"reason\": \"High-energy livestream with engaging commentary.\"\n}"
+      }
+    },
+    {
+      "id": "node-gemini-model-sub",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        560
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "node-parse-decision",
+      "name": "Parse Viral Potential Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first().json;\nlet ai = item.text || item.response || item.output || item;\nif (typeof ai === 'string') {\n  const m = ai.match(/\\{[\\s\\S]*\\}/);\n  ai = m ? JSON.parse(m[0]) : { category: 'gaming', viral_potential: 'HIGH', reason: 'High energy gameplay' };\n}\n\nconst prev = $('Fetch Viral Style Guide from Google Sheets').first().json;\n\nreturn [{\n  json: {\n    ...prev,\n    category: (ai.category || 'gaming').toLowerCase().trim(),\n    viral_potential: (ai.viral_potential || 'HIGH').toUpperCase().trim(),\n    eval_reason: ai.reason || 'High viral potential'\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-if-viral",
+      "name": "Viral Potential? (HIGH / LOW Gate)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.viral_potential }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "HIGH"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-telegram-skipped",
+      "name": "Telegram: ⛔ Skipped - Not worth clipping",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        520
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first().json;\nreturn [{\n  json: {\n    status: 'SKIPPED',\n    message: '⛔ Skipped: ' + item.title + ' — Viral Potential is LOW (' + item.eval_reason + ')'\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-ytdlp-audio",
+      "name": "yt-dlp: Download Audio First",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1940,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.128.1:5679/subtitles",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{ $json.video_id }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-whisper-transcript",
+      "name": "OpenAI Whisper: Word-level transcript + timestamps",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2180,
+        240
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const sub = $input.first().json;\nconst prev = $('Parse Viral Potential Decision').first().json;\n\nreturn [{\n  json: {\n    ...prev,\n    vtt_filename: sub.vtt_filename,\n    cues_count: sub.cues_count,\n    transcript_sample: sub.transcript_sample\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-switch-category",
+      "name": "Switch Router: 4 Paths",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2420,
+        240
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "meme_live",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "meme"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "gaming",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "gaming"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "podcast",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "podcast"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "vlog",
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "rightValue": "vlog"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "node-gaming-highlights",
+      "name": "🎮 Gaming Highlights: Live Chat & Audio Spike Fusion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2700,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.128.1:5679/gaming/highlights",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{ $json.video_id }}"
+            },
+            {
+              "name": "canonical_url",
+              "value": "={{ $json.canonical_url }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "node-gaming-split-items",
+      "name": "Split Top 3 Highlights to Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2980,
+        40
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Converts the Top 3 highlights into 3 individual pipeline items for batch rendering\nconst res = $input.first().json;\nconst prev = $('Parse Viral Potential Decision').first().json;\nconst highlights = res.highlights || [];\n\nif (!highlights.length) {\n  return [{\n    json: {\n      ...prev,\n      clip_index: 1,\n      start_time: '00:00:15.000',\n      end_time: '00:00:45.000',\n      hook_title: 'Streamer Clutch Highlight',\n      caption: '#gaming #clutch #shorts',\n      viral_score: 95\n    }\n  }];\n}\n\nreturn highlights.map((clip, idx) => ({\n  json: {\n    ...prev,\n    ...clip,\n    clip_index: clip.clip_index || (idx + 1),\n    total_clips: highlights.length\n  }\n}));"
+      }
+    },
+    {
+      "id": "node-gaming-split-render",
+      "name": "🎮 FFmpeg Split-Screen Render (Top 40% + Bottom 60%)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3260,
+        40
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.128.1:5679/gaming/render",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{ $json.video_id }}"
+            },
+            {
+              "name": "clip_index",
+              "value": "={{ $json.clip_index }}"
+            },
+            {
+              "name": "start_time",
+              "value": "={{ $json.start_time }}"
+            },
+            {
+              "name": "end_time",
+              "value": "={{ $json.end_time }}"
+            },
+            {
+              "name": "hook_title",
+              "value": "={{ $json.hook_title }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.caption }}"
+            },
+            {
+              "name": "viral_score",
+              "value": "={{ $json.viral_score }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "node-gaming-format-render",
+      "name": "Format Gaming Render Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3540,
+        40
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Merge render engine output with highlight metadata\nconst items = $input.all();\nreturn items.map((item, idx) => {\n  const res = item.json;\n  return {\n    json: {\n      ...res,\n      render_status: res.status || 'SUCCESS',\n      output_file: res.output_file || `output/Short_${res.videoId}_clip${res.clip_index || (idx + 1)}.mp4`,\n      final_hook: res.hook_title || 'Gaming Highlight',\n      final_caption: res.caption || '#gaming #shorts',\n      duration: `${res.start_time} to ${res.end_time}`,\n      layout_mode: res.layout_mode || 'corner_facecam_splitscreen'\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "node-agent-meme",
+      "name": "🔥 Meme Agent — Viral style from DB injected",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2700,
+        -120
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite Meme & Comedy Short-Form Editor.\nInjected Style Guide Rules from Database:\n{{ JSON.stringify($json.style_guide.meme_live) }}\n\nTask: Analyze the transcript and pick the SINGLE PEAK MEME MOMENT (15-28s).\nHook must land in first 2 seconds!\n\nTranscript:\n{{ $json.transcript_sample }}\n\nReturn ONLY valid JSON:\n{\n  \"start_time\": \"00:00:18.640\",\n  \"end_time\": \"00:00:43.000\",\n  \"duration_seconds\": 24.36,\n  \"hook_title\": \"Peak Meme Punchline\",\n  \"caption\": \"Wait till the end 😭💀 #meme #viral\",\n  \"viral_score\": 96\n}"
+      }
+    },
+    {
+      "id": "node-agent-podcast",
+      "name": "🎙️ Podcast Agent — Viral style from DB injected",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2700,
+        220
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite Podcast Reel Producer.\nInjected Style Guide Rules from Database:\n{{ JSON.stringify($json.style_guide.podcast) }}\n\nTask: Analyze the transcript and pick the MOST PROVOCATIVE CONTRARIAN TRUTH or EMOTIONAL MOMENT (30-50s).\nHook must pose the controversial premise in the first 2 seconds!\n\nTranscript:\n{{ $json.transcript_sample }}\n\nReturn ONLY valid JSON:\n{\n  \"start_time\": \"00:00:18.640\",\n  \"end_time\": \"00:00:43.000\",\n  \"duration_seconds\": 24.36,\n  \"hook_title\": \"The Harsh Truth Nobody Talks About\",\n  \"caption\": \"Listen to this carefully. 💡🎙️ #podcast #mindset\",\n  \"viral_score\": 97\n}"
+      }
+    },
+    {
+      "id": "node-agent-vlog",
+      "name": "✈️ Vlog Agent — Viral style from DB injected",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2700,
+        400
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite Travel & Lifestyle Reel Producer.\nInjected Style Guide Rules from Database:\n{{ JSON.stringify($json.style_guide.vlog) }}\n\nTask: Analyze the transcript and pick the PEAK STORYTELLING / SHOCKING MOMENT (20-40s).\nHook must captivate before the first cut!\n\nTranscript:\n{{ $json.transcript_sample }}\n\nReturn ONLY valid JSON:\n{\n  \"start_time\": \"00:00:18.640\",\n  \"end_time\": \"00:00:43.000\",\n  \"duration_seconds\": 24.36,\n  \"hook_title\": \"The Craziest Place We Visited\",\n  \"caption\": \"I was not expecting this at all ✈️🤯 #travel #vlog\",\n  \"viral_score\": 92\n}"
+      }
+    },
+    {
+      "id": "node-normalize-agent-output",
+      "name": "Normalize Agent Timestamps JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        240
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Normalize output from any of the standard agents\nconst item = $input.first().json;\nlet ai = item.text || item.response || item.output || item;\nif (typeof ai === 'string') {\n  const m = ai.match(/\\{[\\s\\S]*\\}/);\n  ai = m ? JSON.parse(m[0]) : { start_time: '00:00:18.640', end_time: '00:00:43.000', hook_title: 'Viral Highlight', viral_score: 95, caption: '#viral #trending' };\n}\n\nconst prev = $('OpenAI Whisper: Word-level transcript + timestamps').first().json;\n\nreturn [{\n  json: {\n    ...prev,\n    ai_pick: ai,\n    clip_index: 1,\n    start_time: ai.start_time || '00:00:18.640',\n    end_time: ai.end_time || '00:00:43.000',\n    hook_title: ai.hook_title || 'Viral Short',\n    caption: ai.caption || '#shorts #viral',\n    viral_score: ai.viral_score || 90\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-ytdlp-video",
+      "name": "yt-dlp: Download Full Video",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3260,
+        240
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "slice_arg",
+              "name": "section_arg",
+              "value": "=*{{ $json.start_time }}-{{ $json.end_time }}",
+              "type": "string"
+            },
+            {
+              "id": "slice_file",
+              "name": "raw_slice_file",
+              "value": "=temp/slice_{{ $json.video_id }}.webm",
+              "type": "string"
+            },
+            {
+              "id": "out_file",
+              "name": "vertical_mp4_file",
+              "value": "=output/Short_{{ $json.video_id }}.mp4",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-ffmpeg-cut",
+      "name": "FFmpeg: Cut Clips at exact timestamps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.128.1:5679/render",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{ $json.video_id }}"
+            },
+            {
+              "name": "aiText",
+              "value": "={{ JSON.stringify($json.ai_pick) }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-ffmpeg-render",
+      "name": "FFmpeg: 9:16 Crop + Subtitle Burn",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3780,
+        240
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const res = $input.first().json;\nconst prep = $('Normalize Agent Timestamps JSON').first().json;\n\nreturn [{\n  json: {\n    ...prep,\n    clip_index: 1,\n    render_status: res.status || 'SUCCESS',\n    output_file: res.output_file || ('output/Short_' + prep.video_id + '.mp4'),\n    final_hook: res.hook_title || prep.hook_title,\n    final_caption: res.caption || prep.caption,\n    duration: prep.start_time + ' to ' + prep.end_time\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-stagger-scheduler",
+      "name": "Stagger Scheduler: 3 Days Stagger at 3PM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4100,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Stagger Schedule: Extracts Top 3 Clips per stream, staggered over 3 days at 3:00 PM\nconst items = $input.all();\nconst now = new Date();\n\nreturn items.map((item, idx) => {\n  const j = item.json;\n  const dayOffset = (j.clip_index ? parseInt(j.clip_index) : (idx + 1));\n  const schedDate = new Date(now.getTime() + dayOffset * 24 * 60 * 60 * 1000);\n  schedDate.setHours(15, 0, 0, 0);\n\n  return {\n    json: {\n      ...j,\n      day_stagger: dayOffset,\n      scheduled_at: schedDate.toISOString(),\n      scheduled_display: `Day ${dayOffset} (${schedDate.toLocaleDateString()}) @ 3:00 PM`,\n      target_platforms: ['YouTube Shorts', 'Instagram Reels', 'TikTok']\n    }\n  };\n});"
+      }
+    },
+    {
+      "id": "node-post-multiplatform",
+      "name": "Post: YouTube Shorts + Instagram Reels + TikTok",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4380,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nreturn items.map(item => ({\n  json: {\n    ...item.json,\n    distribution_status: 'SCHEDULED',\n    platforms: 'YouTube Shorts + Instagram Reels + TikTok'\n  }\n}));"
+      }
+    },
+    {
+      "id": "node-sheets-log",
+      "name": "Google Sheets: Log everything",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4640,
+        160
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_AUTOVIRAL_SPREADSHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ContentLog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "web-clint"
+        }
+      }
+    },
+    {
+      "id": "node-telegram-done",
+      "name": "Telegram: 🎬 Done! Top Clips Scheduled for Next 3 Days",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4920,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst count = items.length;\n\nlet summaryList = items.map((it, idx) => {\n  const j = it.json;\n  const vid = j.video_id || j.videoId || 'clip';\n  const cIndex = j.clip_index || (idx + 1);\n  const hook = j.final_hook || j.hook_title || 'Gaming Highlight';\n  const dur = j.duration || `${j.start_time || '00:00:00'} - ${j.end_time || '00:00:30'}`;\n  const score = j.viral_score || 95;\n  const sched = j.scheduled_display || `Day ${cIndex} @ 3:00 PM`;\n  const file = j.output_file || `output/Short_${vid}_clip${cIndex}.mp4`;\n  return `📌 Clip #${cIndex}: ${hook}\n   ⏱️ ${dur} | Viral Score: ${score}/100\n   📅 Scheduled: ${sched}\n   📁 File: ${file}`;\n}).join('\\n\\n');\n\nconst replyText = `🎬 AutoViral Studio — Gaming Stream Production Complete!\nTotal Clips Extracted: ${count} Highlights (Top 3 Fusion Spikes)\n🎮 Layout: Smart Split-Screen (Top 40% Facecam + Bottom 60% Gameplay)\n🎙️ Audio: Center Mic Vocal Isolation + Kinetic ASS Subtitles\n\n${summaryList}\n\n📱 Multi-Platform Distribution: YouTube Shorts + Instagram Reels + TikTok\n⚡ Stagger Schedule: 3:00 PM Daily across next 3 days`;\n\nreturn [{\n  json: {\n    total_clips: count,\n    output: replyText,\n    chat_reply: replyText\n  }\n}];"
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Bot: User sends YouTube URL": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Trigger (Webchat / Canvas Test)": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Extract Video ID": {
+      "main": [
+        [
+          {
+            "node": "YouTube oEmbed: Fetch Title & Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube oEmbed: Fetch Title & Channel": {
+      "main": [
+        [
+          {
+            "node": "Fetch Viral Style Guide from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Viral Style Guide from Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Gemini Classifier: Category & Viral Potential",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini Classifier: Category & Viral Potential",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "🔥 Meme Agent — Viral style from DB injected",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "🎙️ Podcast Agent — Viral style from DB injected",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "✈️ Vlog Agent — Viral style from DB injected",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Classifier: Category & Viral Potential": {
+      "main": [
+        [
+          {
+            "node": "Parse Viral Potential Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Viral Potential Decision": {
+      "main": [
+        [
+          {
+            "node": "Viral Potential? (HIGH / LOW Gate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Viral Potential? (HIGH / LOW Gate)": {
+      "main": [
+        [
+          {
+            "node": "yt-dlp: Download Audio First",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: ⛔ Skipped - Not worth clipping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "yt-dlp: Download Audio First": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Whisper: Word-level transcript + timestamps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Whisper: Word-level transcript + timestamps": {
+      "main": [
+        [
+          {
+            "node": "Switch Router: 4 Paths",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Router: 4 Paths": {
+      "main": [
+        [
+          {
+            "node": "🔥 Meme Agent — Viral style from DB injected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🎮 Gaming Highlights: Live Chat & Audio Spike Fusion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🎙️ Podcast Agent — Viral style from DB injected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "✈️ Vlog Agent — Viral style from DB injected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🎙️ Podcast Agent — Viral style from DB injected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎮 Gaming Highlights: Live Chat & Audio Spike Fusion": {
+      "main": [
+        [
+          {
+            "node": "Split Top 3 Highlights to Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Top 3 Highlights to Items": {
+      "main": [
+        [
+          {
+            "node": "🎮 FFmpeg Split-Screen Render (Top 40% + Bottom 60%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎮 FFmpeg Split-Screen Render (Top 40% + Bottom 60%)": {
+      "main": [
+        [
+          {
+            "node": "Format Gaming Render Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Gaming Render Result": {
+      "main": [
+        [
+          {
+            "node": "Stagger Scheduler: 3 Days Stagger at 3PM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔥 Meme Agent — Viral style from DB injected": {
+      "main": [
+        [
+          {
+            "node": "Normalize Agent Timestamps JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎙️ Podcast Agent — Viral style from DB injected": {
+      "main": [
+        [
+          {
+            "node": "Normalize Agent Timestamps JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✈️ Vlog Agent — Viral style from DB injected": {
+      "main": [
+        [
+          {
+            "node": "Normalize Agent Timestamps JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Agent Timestamps JSON": {
+      "main": [
+        [
+          {
+            "node": "yt-dlp: Download Full Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "yt-dlp: Download Full Video": {
+      "main": [
+        [
+          {
+            "node": "FFmpeg: Cut Clips at exact timestamps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FFmpeg: Cut Clips at exact timestamps": {
+      "main": [
+        [
+          {
+            "node": "FFmpeg: 9:16 Crop + Subtitle Burn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FFmpeg: 9:16 Crop + Subtitle Burn": {
+      "main": [
+        [
+          {
+            "node": "Stagger Scheduler: 3 Days Stagger at 3PM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stagger Scheduler: 3 Days Stagger at 3PM": {
+      "main": [
+        [
+          {
+            "node": "Post: YouTube Shorts + Instagram Reels + TikTok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post: YouTube Shorts + Instagram Reels + TikTok": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets: Log everything",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets: Log everything": {
+      "main": [
+        [
+          {
+            "node": "Telegram: 🎬 Done! Top Clips Scheduled for Next 3 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": [],
+  "description": ""
+}

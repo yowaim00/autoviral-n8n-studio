@@ -1,0 +1,587 @@
+{
+  "name": "🎬 AutoViral Studio — Full Autonomous Factory",
+  "nodes": [
+    {
+      "id": "42a9c74b-fb90-43aa-95e7-cbb8956c6295",
+      "name": "When Chat Message Received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        192
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "webhookId": "5d2fb400-d9b6-497b-a1d5-0d5ce7e85ec8"
+    },
+    {
+      "id": "3ec5b8ff-4380-451b-a473-b96db05fb8f2",
+      "name": "Normalize & Extract Video ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        288
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "video_id",
+              "name": "video_id",
+              "value": "={{ ($json.chatInput || $json.url || \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\").match(/(?:v=|\\/shorts\\/|\\/live\\/|\\/embed\\/|\\/v\\/|youtu\\.be\\/)([a-zA-Z0-9_-]{11})/)?.[1] || \"dQw4w9WgXcQ\" }}",
+              "type": "string"
+            },
+            {
+              "id": "canonical_url",
+              "name": "canonical_url",
+              "value": "=https://www.youtube.com/watch?v={{ ($json.chatInput || $json.url || \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\").match(/(?:v=|\\/shorts\\/|\\/live\\/|\\/embed\\/|\\/v\\/|youtu\\.be\\/)([a-zA-Z0-9_-]{11})/)?.[1] || \"dQw4w9WgXcQ\" }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1d48646f-0000-454d-9f39-3bb2c666d194",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        384
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "50b4b295-01ba-4e10-a44a-8d8d8466cde6",
+      "name": "Fetch YouTube Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        288
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.youtube.com/oembed?url={{ $json.canonical_url }}&format=json"
+      }
+    },
+    {
+      "id": "76a0c6d1-6fc2-4ced-8128-490e78e508b2",
+      "name": "Text Classifier",
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        288
+      ],
+      "parameters": {
+        "inputText": "=Title: {{ $json.title }}\\nChannel: {{ $json.author_name }}\\nURL: {{ $(\"Normalize & Extract Video ID\").first().json.canonical_url }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Gaming",
+              "description": "Video games, gaming live streams, walkthroughs, esports, boss fights, clutch moments."
+            },
+            {
+              "category": "Podcast",
+              "description": "Podcasts, longform interviews, talk shows, deep conversations, storytelling, self-improvement."
+            },
+            {
+              "category": "Vlog",
+              "description": "Travel vlogs, daily life vlogs, exploring cities, food tours, lifestyle videos, aesthetic adventures."
+            },
+            {
+              "category": "Meme",
+              "description": "Comedy memes, funny shorts, skits, internet bloopers, fails, unscripted chaotic comedy."
+            }
+          ]
+        },
+        "options": {
+          "enableAutoFixing": true
+        }
+      }
+    },
+    {
+      "id": "19d10d88-28bf-4ecd-8f52-34c5d8366b0e",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        576
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "7755f876-a7ba-4d86-bf82-bfacdd97b09f",
+      "name": "Directives: Gaming",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cat",
+              "name": "category",
+              "value": "Gaming",
+              "type": "string"
+            },
+            {
+              "id": "dur_min",
+              "name": "target_duration_min",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "dur_max",
+              "name": "target_duration_max",
+              "value": 40,
+              "type": "number"
+            },
+            {
+              "id": "style",
+              "name": "style_prompt",
+              "value": "Identify high-energy gameplay reaction, clutch play, screaming, or dramatic victory/fail. Hook must hit in the first 2 seconds.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e4d294c7-6b8b-4771-b1ea-64c02d08c8f8",
+      "name": "Harvest Instant Subtitles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1248,
+        288
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.128.1:5679/subtitles",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{ $('Normalize & Extract Video ID').first().json.video_id }}"
+            },
+            {
+              "name": "category",
+              "value": "={{ $json.category }}"
+            },
+            {
+              "name": "style_prompt",
+              "value": "={{ $json.style_prompt }}"
+            },
+            {
+              "name": "target_duration_min",
+              "value": "={{ $json.target_duration_min }}"
+            },
+            {
+              "name": "target_duration_max",
+              "value": "={{ $json.target_duration_max }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a016a9d9-8d2d-4f20-aab3-9524f08a7a13",
+      "name": "Directives: Podcast",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        192
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cat",
+              "name": "category",
+              "value": "Podcast",
+              "type": "string"
+            },
+            {
+              "id": "dur_min",
+              "name": "target_duration_min",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "dur_max",
+              "name": "target_duration_max",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "style",
+              "name": "style_prompt",
+              "value": "Identify the single most provocative, debate-worthy, or deeply emotional insight in this transcript. Focus on contrarian truth, profound vulnerability, or high-value advice. Hook must hit in the first 2 seconds.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "eee0f7b4-f5ec-4987-8b91-f9c23c229e12",
+      "name": "Directives: Vlog",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        384
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cat",
+              "name": "category",
+              "value": "Vlog",
+              "type": "string"
+            },
+            {
+              "id": "dur_min",
+              "name": "target_duration_min",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "dur_max",
+              "name": "target_duration_max",
+              "value": 45,
+              "type": "number"
+            },
+            {
+              "id": "style",
+              "name": "style_prompt",
+              "value": "Identify personal storytelling climax, unexpected confession, emotional turning point, or scenic highlight. Hook must hit in the first 2 seconds.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bd96a533-23b5-4ef0-a938-80bcfcdb7e79",
+      "name": "Directives: Meme",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        576
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cat",
+              "name": "category",
+              "value": "Meme",
+              "type": "string"
+            },
+            {
+              "id": "dur_min",
+              "name": "target_duration_min",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "dur_max",
+              "name": "target_duration_max",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "style",
+              "name": "style_prompt",
+              "value": "Identify peak absurdity, punchline delivery, funny reaction, or comedic silence followed by chaos. Hook must hit in the first 2 seconds.",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1c31346d-7e86-476a-b6a6-72330de34d6b",
+      "name": "Gemini Viral Hook Selector",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1472,
+        288
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite Viral Short-Form Video Producer trained on the top 1% performing Instagram Reels and YouTube Shorts.\\n\\n### Task:\\nAnalyze the timestamped transcript below and select the SINGLE MOST VIRAL moment.\\n\\n### Category Directives:\\n{{ $json.style_prompt }}\\n\\n### Target Duration:\\nBetween {{ $json.target_duration_min }}s and {{ $json.target_duration_max }}s.\\n\\n### Rules:\\n1. Hook MUST land within the first 2 seconds.\\n2. Use EXACT timestamps from the transcript (Format: HH:MM:SS.mmm or HH:MM:SS).\\n3. Return ONLY a valid JSON object matching this schema:\\n{\\n  \\\"start_time\\\": \\\"00:00:18.800\\\",\\n  \\\"end_time\\\": \\\"00:00:45.000\\\",\\n  \\\"duration_seconds\\\": 26.2,\\n  \\\"hook_title\\\": \\\"Captivating 4-7 word title\\\",\\n  \\\"caption\\\": \\\"High converting 2-line caption with #tags\\\",\\n  \\\"viral_score\\\": 95,\\n  \\\"reasoning\\\": \\\"Why this clip will hold 80%+ retention\\\"\\n}\\n\\n### Timestamped Transcript:\\n{{ $json.transcript_sample }}"
+      }
+    },
+    {
+      "id": "c224931f-1bdc-47da-b6d9-a0e8d4d7b486",
+      "name": "FFmpeg Precision Slice & 9:16 Render",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1824,
+        288
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.128.1:5679/render",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "videoId",
+              "value": "={{ $(\"Normalize & Extract Video ID\").first().json.video_id }}"
+            },
+            {
+              "name": "aiText",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "13d9e86e-ad26-48b7-b403-e9e9281c76e7",
+      "name": "Final Short Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2048,
+        288
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status",
+              "name": "status",
+              "value": "SUCCESS",
+              "type": "string"
+            },
+            {
+              "id": "chat_reply",
+              "name": "output",
+              "value": "=🎬 AutoViral Short Ready!\\n\\n🔥 Hook: {{ $json.hook_title }}\\n⏱️ Duration: {{ $json.start_time }} to {{ $json.end_time }}\\n📈 Viral Score: {{ $json.viral_score }}/100\\n📁 Output File: {{ $json.output_file }}\\n\\n💡 Caption:\\n{{ $json.caption }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Chat Message Received": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Extract Video ID": {
+      "main": [
+        [
+          {
+            "node": "Fetch YouTube Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch YouTube Metadata": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Directives: Gaming",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Directives: Podcast",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Directives: Vlog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Directives: Meme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Gemini Viral Hook Selector",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Directives: Gaming": {
+      "main": [
+        [
+          {
+            "node": "Harvest Instant Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Harvest Instant Subtitles": {
+      "main": [
+        [
+          {
+            "node": "Gemini Viral Hook Selector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Directives: Podcast": {
+      "main": [
+        [
+          {
+            "node": "Harvest Instant Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Directives: Vlog": {
+      "main": [
+        [
+          {
+            "node": "Harvest Instant Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Directives: Meme": {
+      "main": [
+        [
+          {
+            "node": "Harvest Instant Subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Viral Hook Selector": {
+      "main": [
+        [
+          {
+            "node": "FFmpeg Precision Slice & 9:16 Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FFmpeg Precision Slice & 9:16 Render": {
+      "main": [
+        [
+          {
+            "node": "Final Short Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": [],
+  "description": "End-to-end autonomous AI video production factory that ingests YouTube links, classifies genre, harvests subtitles in ~2s, detects viral hooks with Gemini, and renders 9:16 vertical shorts with styled subtitles."
+}

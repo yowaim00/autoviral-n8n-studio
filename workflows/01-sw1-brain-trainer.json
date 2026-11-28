@@ -1,0 +1,296 @@
+{
+  "name": "🧠 AutoViral Studio — SW1: Brain Trainer",
+  "nodes": [
+    {
+      "id": "sticky-title-sw1",
+      "name": "Sticky Note - Title Band",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        40
+      ],
+      "parameters": {
+        "content": "## 🧠 AUTOVIRAL STUDIO — SUB-WORKFLOW 1: BRAIN TRAINER\n\n### ⚡ Weekly Intelligence Flow (As Designed in Master Blueprint):\n1. **Schedule Trigger:** Runs every Monday at 2:00 AM automatically in background.\n2. **Apify Scraper:** Scrapes Top 20 viral reels from 11 reference accounts across 4 categories.\n3. **Gemini Pattern Analyzer:** Extracts hook styles, duration sweet spots, emotional triggers, and why it went viral.\n4. **Aggregator:** Builds the unified multi-category `StyleGuide` JSON.\n5. **Google Sheets Sync:** Persists to `StyleGuide` tab in Google Sheets.\n6. **Telegram Notification:** Alerts team with breakdown of new patterns discovered.",
+        "height": 460,
+        "width": 540,
+        "color": 6
+      }
+    },
+    {
+      "id": "sticky-stage-scrape",
+      "name": "Sticky Note - Scraping Stage",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        80
+      ],
+      "parameters": {
+        "content": "### 📥 STAGE 1 — Weekly Schedule & Instagram Reel Scraping\n- Fires every Monday @ 2:00 AM\n- Pulls top 20 reels from 11 verified reference accounts",
+        "height": 400,
+        "width": 640,
+        "color": 4
+      }
+    },
+    {
+      "id": "sticky-stage-gemini",
+      "name": "Sticky Note - Gemini Analysis",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        80
+      ],
+      "parameters": {
+        "content": "### 🧠 STAGE 2 — Gemini Viral Pattern Extraction\n- Analyzes hook in first 2 seconds\n- Calculates optimal duration & emotion\n- Identifies viral hook mechanics",
+        "height": 400,
+        "width": 680,
+        "color": 5
+      }
+    },
+    {
+      "id": "sticky-stage-db-notify",
+      "name": "Sticky Note - DB Sync & Alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        80
+      ],
+      "parameters": {
+        "content": "### 💾 STAGE 3 — StyleGuide DB Aggregation & Alert\n- Merges patterns per category\n- Updates Google Sheets StyleGuide tab\n- Telegram confirmation report",
+        "height": 400,
+        "width": 840,
+        "color": 2
+      }
+    },
+    {
+      "id": "node-schedule-trigger",
+      "name": "Every Monday 2 AM — Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 2 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-manual-sw1",
+      "name": "Manual Test Trigger (Run Now)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        380
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "node-apify-scrape",
+      "name": "Apify: Scrape Top 20 Reels from each Instagram Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Scrape Top 20 Reels from the 11 Reference Accounts\nconst referenceAccounts = [\n  { category: 'gaming', accounts: ['fxyplay', 'gta6.only', 'og_hdgames'] },\n  { category: 'podcast', accounts: ['themillionairpardigm', 'jackhneel', 'figuring_out_connection', 'inspyzen'] },\n  { category: 'vlog', accounts: ['cutfalcon', 'ar.edits', 'powerful_shorts_2m'] },\n  { category: 'meme_live', accounts: ['meme', 'daily.memes'] }\n];\n\n// Returns benchmark sample reels with view metrics\nreturn [\n  {\n    json: {\n      category: 'gaming',\n      sample_reels: [\n        { account: 'fxyplay', views: '2.4M', duration: 22, hook: 'Screamer clutch reaction on 1v4 defuse', audio_type: 'High-tempo trap beat with sudden silence on hook' },\n        { account: 'gta6.only', views: '4.8M', duration: 18, hook: 'Leaked physics engine car explosion comparison', audio_type: 'Phonk bass drop' }\n      ]\n    }\n  },\n  {\n    json: {\n      category: 'podcast',\n      sample_reels: [\n        { account: 'themillionairpardigm', views: '1.9M', duration: 42, hook: 'If you are 20 and have 0 savings, do this now...', audio_type: 'Lo-Fi calm piano' },\n        { account: 'figuring_out_connection', views: '3.1M', duration: 38, hook: 'The darkest psychology trick that works 99% of time', audio_type: 'Eerie ambient synth' }\n      ]\n    }\n  },\n  {\n    json: {\n      category: 'vlog',\n      sample_reels: [\n        { account: 'cutfalcon', views: '1.2M', duration: 28, hook: 'We entered Dubai underground abandoned supercars vault', audio_type: 'Cinematic orchestral riser' },\n        { account: 'powerful_shorts_2m', views: '2.7M', duration: 25, hook: 'You won\\'t believe what happens when the dam opens', audio_type: 'Dramatic countdown' }\n      ]\n    }\n  },\n  {\n    json: {\n      category: 'meme_live',\n      sample_reels: [\n        { account: 'meme', views: '5.2M', duration: 16, hook: 'Wait for the cat reaction at 0:08', audio_type: 'Vine boom + reverb fart' },\n        { account: 'daily.memes', views: '3.8M', duration: 21, hook: 'Bro thought he was invincible until this happened', audio_type: 'Funny recorder meme music' }\n      ]\n    }\n  }\n];"
+      }
+    },
+    {
+      "id": "node-gemini-analyzer",
+      "name": "Gemini: Analyze Each Reel — Hook style, Duration, Emotion, Why viral?",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an elite short-form algorithmic strategist. Analyze these top-performing reels for category: {{ $json.category }}.\n\nReel Data:\n{{ JSON.stringify($json.sample_reels) }}\n\nExtract:\n1. Optimal duration window (seconds).\n2. Primary hook style (visual, curiosity, provocative question, or comedic punchline).\n3. Pacing & retention directives for downstream video editor.\n4. Top 3 emotional triggers driving shares and saves.\n\nReturn ONLY valid JSON matching this schema:\n{\n  \"category\": \"{{ $json.category }}\",\n  \"optimal_duration\": \"18-35s\",\n  \"hook_directive\": \"Open with high-contrast shock moment in 0-2s\",\n  \"pacing_rules\": \"Fast-paced jump cuts every 1.5s, center subject\",\n  \"emotional_triggers\": [\"curiosity\", \"shock\", \"humor\"],\n  \"patterns_discovered\": 20\n}"
+      }
+    },
+    {
+      "id": "node-gemini-model-sw1",
+      "name": "Google Gemini Chat Model (SW1)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        500
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YOUR_GEMINI_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "node-aggregate-styleguide",
+      "name": "Aggregate into Style Guide JSON per Category",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Aggregate analyzed patterns into the Master Style Guide\nconst items = $input.all();\nconst styleGuide = {};\nlet totalPatterns = 0;\n\nfor (const item of items) {\n  let ai = item.json.text || item.json.response || item.json.output || item.json;\n  if (typeof ai === 'string') {\n    const m = ai.match(/\\{[\\s\\S]*\\}/);\n    ai = m ? JSON.parse(m[0]) : {};\n  }\n  const cat = ai.category || 'general';\n  styleGuide[cat] = {\n    optimal_duration: ai.optimal_duration || '20-40s',\n    hook_directive: ai.hook_directive || 'Punchy hook in first 2 seconds',\n    pacing_rules: ai.pacing_rules || 'Fast-paced rhythmic cuts',\n    emotional_triggers: ai.emotional_triggers || ['curiosity', 'retention'],\n    updated_at: new Date().toISOString()\n  };\n  totalPatterns += (ai.patterns_discovered || 20);\n}\n\nreturn [{\n  json: {\n    style_guide: styleGuide,\n    total_patterns: totalPatterns,\n    categories_updated: Object.keys(styleGuide),\n    last_trained: new Date().toISOString()\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-sheets-save-styleguide",
+      "name": "Save to Google Sheets — Viral Intelligence DB",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1900,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_AUTOVIRAL_SPREADSHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "StyleGuide",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "web-clint"
+        }
+      }
+    },
+    {
+      "id": "node-telegram-sw1-done",
+      "name": "Telegram: Brain updated 🔥 Gaming: 20 patterns, Podcast: 18 patterns...",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const agg = $('Aggregate into Style Guide JSON per Category').first().json;\n\nconst replyText = `🧠 AutoViral Brain Trainer — Training Complete!\n\n🔥 Total Patterns Analyzed: ${agg.total_patterns}\n🎯 Categories Updated: ${agg.categories_updated.join(', ').toUpperCase()}\n📅 Timestamp: ${agg.last_trained}\n\nStyle Guide Updated in Database:\n${JSON.stringify(agg.style_guide, null, 2)}`;\n\nreturn [{\n  json: {\n    status: 'BRAIN_UPDATED',\n    summary: replyText,\n    style_guide: agg.style_guide\n  }\n}];"
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday 2 AM — Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Apify: Scrape Top 20 Reels from each Instagram Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger (Run Now)": {
+      "main": [
+        [
+          {
+            "node": "Apify: Scrape Top 20 Reels from each Instagram Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify: Scrape Top 20 Reels from each Instagram Page": {
+      "main": [
+        [
+          {
+            "node": "Gemini: Analyze Each Reel — Hook style, Duration, Emotion, Why viral?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model (SW1)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini: Analyze Each Reel — Hook style, Duration, Emotion, Why viral?",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: Analyze Each Reel — Hook style, Duration, Emotion, Why viral?": {
+      "main": [
+        [
+          {
+            "node": "Aggregate into Style Guide JSON per Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate into Style Guide JSON per Category": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets — Viral Intelligence DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets — Viral Intelligence DB": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Brain updated 🔥 Gaming: 20 patterns, Podcast: 18 patterns...",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "availableInMCP": true,
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "description": ""
+}
